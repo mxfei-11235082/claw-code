@@ -1,0 +1,337 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.1.25] - 2026-12-12
+
+### Fixed
+
+- hooks: a wildcard matcher anchors its last part to the end of the tool name, so *_read matches foo_read_read (#3461)
+- MCP: malformed percent escapes in CCR proxy URLs stay literal instead of panicking or mis-decoding (#3462)
+- PowerShell: the -Path argument is found at the right offset when the command holds characters whose lowercase form has a different length (#3464)
+
+## [0.1.24] - 2026-12-11
+
+### Fixed
+
+- WebFetch: the page title is found correctly when lowercasing changes a character's byte length (#3458)
+- stale-base check: an annotated tag as the expected base resolves to its commit (#3459)
+- git context: staged files with non-ASCII names are listed unquoted (#3460)
+
+## [0.1.23] - 2026-12-11
+
+### Fixed
+
+- WebFetch: plain http to the IPv6 loopback [::1] is no longer upgraded to https (#3453)
+- WebFetch: HTML entities are decoded once, so escaped text such as &amp;lt; stays &lt; (#3455)
+- PDF text extraction: TJ strings after an escaped open paren are no longer dropped (#3456)
+
+## [0.1.22] - 2026-12-11
+
+### Fixed
+
+- usage: cumulative token counts saturate instead of overflowing in long sessions (#3449)
+- bash validation: git global option values (git -C /repo status) are no longer taken as the subcommand, and git -c / --config-env is never treated as read-only (#3450)
+- compaction: a stray </analysis> before the analysis block no longer keeps the block in the summary (#3452)
+
+## [0.1.21] - 2026-12-11
+
+### Fixed
+
+- read_file conflicts selector: a ||||||| line after the separator is content, not a base marker (#3445)
+- grep_search: $ matches before CRLF line endings in count and multiline modes (#3446)
+- compaction: key files keep their ./ and ../ prefixes in summaries (#3447)
+
+## [0.1.20] - 2026-12-11
+
+### Changed
+
+- glob_search: * and ? no longer cross directory separators; use **/ to recurse, as in a shell or ripgrep (#3443)
+
+### Fixed
+
+- grep_search: ^ and $ anchor to each line in count and multiline modes (#3441)
+- write_file: overwriting an existing non-UTF-8 file reports kind update instead of create (#3444)
+
+## [0.1.19] - 2026-12-11
+
+### Fixed
+
+- bash validation: an empty env assignment (FOO= rm -rf x) no longer hides the real command from read-only checks (#3431)
+- bash validation: sudo option values (sudo -u root rm ...) are skipped when finding the inner command (#3432)
+- bash validation: read-only mode blocks combined and long sed in-place flags (-ni, -Ei.bak, --in-place) (#3433)
+- read selectors: selecting lines from an empty file returns nothing instead of a phantom line (#3434)
+- grep_search: overlapping context lines are printed once (#3436)
+- grep_search: multiline patterns match across lines (#3437)
+- glob_search: base directories containing glob characters such as app/[id] are matched literally (#3438)
+- glob_search: brace groups after an unclosed brace are expanded (#3439)
+- read_file conflicts selector: an unterminated conflict start no longer swallows the next block (#3440)
+
+## [0.1.18] - 2026-12-11
+
+### Fixed
+
+- json: JsonValue::parse decodes an escaped UTF-16 surrogate pair (e.g. \ud83d\ude00) as one character instead of rejecting it (#3428)
+- read selectors: a huge start+count or a range ending at usize::MAX no longer overflows (debug panic / empty release read) and reads to end of file (#3429)
+- glob_search: nested brace groups such as *.{rs,{toml,md}} expand correctly (#3430)
+
+### Changed
+
+- Documentation: document bf16.ai (#3424), Lunomi (#3425) and Atlara (#3427) OpenAI-compatible setup
+
+## [0.1.17] - 2026-12-08
+
+### Fixed
+
+- bash: a command is now killed when its timeout fires instead of running on (#3421)
+- edit_file: rejects an empty old_string with InvalidInput instead of inserting new_string between every character or prepending it (#3422)
+
+## [0.1.16] - 2026-11-27
+
+### Fixed
+
+- Hooks no longer fail with BrokenPipe when a hook exits without reading a stdin payload larger than the pipe buffer (#3410)
+
+## [0.1.15] - 2026-11-27
+
+### Added
+
+- Outbound extra-headers hook for AnthropicClient, OpenAiCompatClient, and ProviderClient to add custom headers to model requests (#3407)
+
+### Changed
+
+- Documentation: document WorldRouter OpenAI-compatible gateway setup (d53a0882)
+- Documentation: document onomeo OpenAI-compatible gateway setup (#3399)
+- Documentation: document Straitly OpenAI-compatible gateway setup (#3400)
+- Documentation: document TeamoRouter OpenAI-compatible gateway setup (#3402)
+- Documentation: document TrustedRouter OpenAI-compatible gateway setup (#3403)
+- Documentation: rename UberLLM to MartLLM in gateway setup documentation (#3405)
+
+### Internal/Tests
+
+- Windows ARM64 bash test timeout hardening (#3406)
+
+## [0.1.14] - 2026-11-23
+
+### Fixed
+
+- Respect configured output token limits in message requests (#3385)
+- Match CRLF line endings in edit_file tool (#3387)
+- Prune heavy directories in grep_search to improve query performance (#3388)
+
+### Added
+
+- Gemini and OpenAI pro and long-context pricing tiers for token usage calculations (#3389)
+- Expose selector in read_file schema to enable iteration over file sections (#3395)
+- Windows ARM64 CI build and test support (#3393)
+
+### Changed
+
+- Documentation: list deja-vu in ecosystem section (#3390)
+- Documentation: document HopBase OpenAI-compatible gateway setup (#3384)
+- Documentation: document Standard Compute OpenAI-compatible gateway setup (#3383)
+- Documentation: document UberLLM OpenAI-compatible gateway setup (#3391)
+
+## [0.1.13] - 2026-11-09
+
+### Fixed
+
+- Anthropic and OpenAI-compatible providers now retry HTTP 529 (overloaded) responses and transient gateway HTTP 400 responses (empty or unparseable body, connection reset, broken pipe, empty reply) with the existing bounded backoff, instead of failing the request immediately (#3381)
+
+## [0.1.12] - 2026-11-08
+
+### Fixed
+
+- Git Bash discovery works when only Git's `cmd` directory is on `PATH` (#3378)
+- REPL and PowerShell executables resolve from `PATH`, honoring Windows `PATHEXT` (#3378)
+- Quoted hook and plugin script paths containing spaces are preserved through `cmd /D /S /C` (#3378)
+- Windows verbatim and native paths are handled correctly in glob matching and workspace-containment checks (#3378)
+- OAuth PKCE and state use OS-backed randomness instead of `/dev/urandom` (#3378)
+
+### Changed
+
+- Windows hooks now run with `cmd /D`, which disables AutoRun (#3378)
+- CI runs the full Rust workspace test suite on Windows (#3378)
+
+## [0.1.11] - 2026-11-04
+
+### Fixed
+
+- NotebookEdit no longer reuses an existing cell id for a newly inserted cell after a cell has been deleted, so later edits by id target the intended cell (#3371)
+
+## [0.1.10] - 2026-11-02
+
+### Fixed
+
+- RemoteTrigger no longer panics when a webhook response over 8 KiB has a multibyte character across the truncation point; it is now cut on a character boundary (#3369)
+
+## [0.1.9] - 2026-10-29
+
+### Fixed
+
+- Trident compaction no longer leaves orphaned tool_result blocks after superseding a file tool use, which made providers reject auto-compact retries with HTTP 400 (#3367)
+
+## [0.1.8] - 2026-10-23
+
+### Fixed
+
+- Web search error handling: explicit 'Web search unavailable (HTTP N)' error on non-2xx responses instead of junk results (#3365)
+- Web search result filtering: drop links back to search engine host (#3365)
+
+## [0.1.7] - 2026-10-19
+
+### Added
+
+- Parallel tool-result pairing with concurrent execution support
+- Explicit session model naming in system prompt for clarity
+- Custom OpenAI provider namespace support (separate environment variables)
+
+### Fixed
+
+- Stop duplicating thinking blocks in streamed responses (#3355)
+- Non-UTF-8 environment variable handling to skip instead of panic (#3356)
+- Parallel tool-result ordering by call index to fix provider 400 errors (#3360, #3361)
+- Windows build cfg-gating for non-Windows hook Path import (#3302)
+
+### Changed
+
+- Updated Anthropic and DeepSeek model pricing (#3357)
+- Updated OpenAI, X.AI, and DashScope model pricing (#3358)
+- Enhanced credential hint for non-Anthropic ANTHROPIC_BASE_URL usage
+- Terminal-scope path length limit enforcement
+
+### Known Limitations
+
+- ACP / Zed integration is not yet implemented (status stub available via `claw acp`)
+- Python porting workspace is for reference only, not used in production
+
+## [0.1.6] - 2026-10-13
+
+### Added
+
+- SDK session lifecycle management with session reconciliation and recovery
+
+### Fixed
+
+- Session lifecycle outcome serialization and preservation in recovery workflows
+
+## [0.1.5] - 2026-10-13
+
+### Added
+
+- CLI turn interruption: press Esc to interrupt running turns and cancel in-flight model requests
+- Custom OpenAI provider namespace with separate environment variables for multi-tenant scenarios
+- `/tools` and `/info` slash commands for command discovery and runtime information
+- Team enhancements: subagentModel accessor chain and parallel tool execution support
+- Configuration options for concurrent tool calls and parallel subagent execution (`maxParallelToolCalls`, `maxConcurrentAgents`)
+- Per-team subagent concurrency control via AgentGate
+- SDK operation registry with schema validation for extensible operation handling
+- Bundled skills registry and skill chaining support for skill composition
+- Per-session settings override with schema validation
+- WebSocket client transport completion for SDK wire protocol support
+
+### Fixed
+
+- Turn interruption signal handling for graceful cancellation of in-flight requests
+- Markdown streaming block spacing in CLI output
+- Spinner restoration for proper is_terminal() check in run_turn
+- Model token limit catch-all to return None for unknown models instead of panicking
+- Parallel tool result ordering by call index with fan-out capping
+- Workspace unsafe_code=forbid restoration across all crates
+- TaskClaim TOCTOU (time-of-check-time-of-use) vulnerability
+- TUI dependency removal and claw-rag-service compilation on non-Linux platforms
+- Clippy lint violations in trident, compact, and claw-rag-service crates
+- PermissionMode comparison to use explicit .covers() method instead of direct operators
+- OPENAI_BASE_URL environment isolation in provider hint tests
+
+### Changed
+
+- Enhanced permission mode checking for consistency and clarity
+- Improved team and concurrent agent configuration schema
+- Refactored slash command processing for /tools and /info implementations
+
+### Known Limitations
+
+- ACP / Zed integration is not yet implemented (status stub available via `claw acp`)
+- Python porting workspace is for reference only, not used in production
+
+## [0.1.4] - 2026-10-13
+
+### Added
+
+- GJC-compatible line range selectors for read_file tool (`:50-200`, `:50+150` syntax)
+- GJC-compatible `:conflicts` selector for git merge conflict detection
+- SDK wire transport with WebSocket support
+- Nix flake development environment
+- Persistent provider configuration loading
+- Pagination support for large read_file results
+- Comprehensive GJC compatibility documentation and analysis
+
+### Fixed
+
+- Windows path containment checks for security boundary enforcement
+- Git bash detection on Windows with proper probe caching
+- Unresolvable path denial to prevent escape attempts
+- Auto-compaction context window measurement
+- Tool result preservation on failed turns
+- Model stall recovery without tool calls
+- Streaming markdown formatting with preserved block separators
+- Local model validation bypass generalization beyond Ollama
+- Release artifact checksums on macOS and Linux
+- Duplicate assistant text rendering
+- Workspace slash command wire-up
+
+### Changed
+
+- Enhanced path scope validation for multiple Windows path spellings
+- Improved error handling and configuration defaults
+- Upgraded GitHub Actions to immutable commit SHAs for CI security
+
+### Known Limitations
+
+- ACP / Zed integration is not yet implemented (status stub available via `claw acp`)
+- Python porting workspace is for reference only, not used in production
+
+## [0.1.3] - 2026-10-13
+
+This is the first public binary release of Claw Code.
+
+### Added
+
+- Initial binary release for Linux x64, macOS arm64, and Windows x64
+- Full CLI implementation with session persistence and MCP support
+- Multi-provider support: Anthropic Claude, OpenAI, X.AI Grok, and OpenAI-compatible providers (Ollama, llama.cpp, vLLM)
+- 55 built-in tools: Bash, file I/O, editing, search, web access, agent delegation, and more
+- 120+ slash commands for configuration, help, and system operations
+- Permission system with support for workspace-write, read-only, and prompt-mode enforcement
+- Plugin system with manifest-driven plugin installation and management
+- Comprehensive session management with configuration loading and persistence
+- Dogfood build with build-time git provenance tracking
+
+### Fixed
+
+- Fixed duplicate assistant text in message rendering
+- Fixed Windows workspace path compatibility (support for multiple Windows path spellings)
+- Fixed session_id path traversal vulnerability in session store
+- Fixed untrusted project hooks in read-only mode
+- Fixed permission privilege ladder to use explicit rank ordering
+- Fixed Windows extended-path boundary handling
+- Fixed output ownership reporting on auto-compact retry paths
+
+### Changed
+
+- Reorganized permission system for improved clarity and consistency
+- Enhanced configuration system to support persistent provider configuration
+- Improved error handling and reporting throughout the runtime
+
+### Known Limitations
+
+- ACP / Zed integration is not yet implemented (status stub available via `claw acp`)
+- Python porting workspace is for reference only, not used in production
+
+## Pre-release
+
+This project has been in development as an agent-managed exhibit. Previous work is tracked in git history.
